@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRI EUDR Traceability</title>
+<link rel="icon" href="assets/gri-logo.png">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img class="logo" src="assets/gri-logo.png" alt="GRI">
+    <div>
+      <div class="brand-title">EUDR Material Traceability</div>
+      <div class="brand-sub">Shipment → tyre serial → compound batch → raw rubber lot → GRN</div>
+    </div>
+  </div>
+  <form id="runForm" class="run" autocomplete="off">
+    <div class="seg" role="radiogroup" aria-label="Trace by">
+      <label><input type="radio" name="mode" value="shipment" checked><span>Shipment</span></label>
+      <label><input type="radio" name="mode" value="order"><span>Shop order</span></label>
+      <label><input type="radio" name="mode" value="serial"><span>Tyre serial</span></label>
+      <label title="Which tyres were built with rubber from this purchase order"><input type="radio" name="mode" value="po"><span>RM PO</span></label>
+    </div>
+    <input id="ids" name="ids" placeholder="Shipment ID, e.g. 15623 (comma for several)" required>
+    <label class="chk" title="Ignore the 10-minute cache"><input type="checkbox" id="fresh"> Fresh</label>
+    <button type="submit" id="runBtn" class="primary">Run trace</button>
+  </form>
+  <div class="userbox" id="userbox" hidden>
+    <span class="who"><b id="userName"></b><small id="userRole"></small></span>
+    <a id="adminLink" class="btn" href="admin.html" hidden>Admin</a>
+    <button type="button" id="logoutBtn">Sign out</button>
+  </div>
+</header>
+
+<main>
+  <div id="status" class="status">Enter a shipment ID and run the trace.</div>
+
+  <section id="result" hidden>
+    <div class="toolbar">
+      <div class="meta" id="meta"></div>
+      <div class="actions" id="exports">
+        <button type="button" id="dlXlsx" class="primary">Download Excel</button>
+        <button type="button" id="dlCsv">CSV</button>
+        <button type="button" id="dlJson">JSON file</button>
+        <button type="button" id="printAll">Confirmation report (PDF)</button>
+      </div>
+    </div>
+
+    <div id="poNote" class="note-bar" hidden></div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grid3">
+      <div class="card">
+        <h3>Rubber by raw material <small>kg</small></h3>
+        <div id="byMat" class="bars"></div>
+      </div>
+      <div class="card">
+        <h3>Rubber by compound <small>kg</small></h3>
+        <div id="byCmp" class="bars"></div>
+      </div>
+      <div class="card">
+        <h3>EUDR GRN match <small>share of kg</small></h3>
+        <div id="matchBar"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>By tyre SKU <small>description, net weight and natural rubber content</small></h3>
+      <div id="bySku" class="mini"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Compound batches <small id="cmpCount"></small></h3>
+        <div class="actions">
+          <input id="cmpQ" type="search" placeholder="Search compound, batch, RM lot, GRN…">
+        </div>
+      </div>
+      <div class="scroll"><table class="t" id="cmpTable"></table></div>
+      <div class="hint">Compound batch = the batch made by the mixing order that consumed the raw-rubber lot. Click a batch to see its full genealogy in one tyre.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>GRN check <small id="regSrc"></small></h3>
+        <div class="actions">
+          <label class="file">Load GRN register (CSV)<input type="file" id="regFile" accept=".csv,text/csv"></label>
+          <button type="button" id="regSave" hidden title="Save the loaded register on the server for all users">Save for everyone</button>
+          <button type="button" id="regTpl" class="link">Template</button>
+        </div>
+      </div>
+      <div class="scroll"><table class="t" id="grnTable"></table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Traceability detail <small id="rowCount"></small></h3>
+        <div class="actions">
+          <input id="q" type="search" placeholder="Search serial, SKU, compound, lot, GRN…">
+          <select id="fStatus" aria-label="Filter by EUDR GRN match"><option value="">All match status</option></select>
+        </div>
+      </div>
+      <div class="scroll tall"><table class="t" id="detail"></table></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="conf">
+  <div class="dlg-head">
+    <strong id="confTitle">Production confirmation</strong>
+    <div class="actions">
+      <button type="button" id="confTree">Compound tree</button>
+      <button type="button" id="confJson" class="exp">JSON</button>
+      <button type="button" id="confPrint" class="primary exp">Print / PDF</button>
+      <button type="button" id="confClose" aria-label="Close">✕</button>
+    </div>
+  </div>
+  <div id="confBody" class="dlg-body"></div>
+</dialog>
+
+<dialog id="tree">
+  <div class="dlg-head">
+    <strong id="treeTitle">Compound genealogy</strong>
+    <div class="actions">
+      <label class="chk"><input type="checkbox" id="treeAll"> Show all materials</label>
+      <button type="button" id="treeExpand">Expand all</button>
+      <button type="button" id="treePrint" class="primary exp">Print / PDF</button>
+      <button type="button" id="treeClose" aria-label="Close">✕</button>
+    </div>
+  </div>
+  <div id="treeBody" class="dlg-body"></div>
+</dialog>
+
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="login-card" autocomplete="off">
+    <img src="assets/gri-logo.png" alt="GRI">
+    <h1>EUDR Traceability Platform</h1>
+    <p class="muted">Sign in with your GRI user ID or e-mail and PIN.</p>
+    <label>User ID or e-mail<input id="loginId" autocomplete="username" required></label>
+    <label>PIN<input id="loginPin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+    <div id="loginErr" class="status err" hidden></div>
+    <button type="submit" id="loginBtn" class="primary">Sign in</button>
+    <p id="loginDemo" class="muted small" hidden>Local preview users: demo.admin / 1234 · demo.user / 2345 · demo.viewer / 3456</p>
+    <p class="muted small">All activity on this platform is logged.</p>
+  </form>
+</div>
+
+<script src="assets/common.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

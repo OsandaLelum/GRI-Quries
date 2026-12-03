@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRI EUDR Traceability – Admin</title>
+<link rel="icon" href="assets/gri-logo.png">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img class="logo" src="assets/gri-logo.png" alt="GRI">
+    <div>
+      <div class="brand-title">EUDR Platform Administration</div>
+      <div class="brand-sub">Users &amp; access · audit log · reports generated · system</div>
+    </div>
+  </div>
+  <div class="userbox" id="userbox" hidden>
+    <span class="who"><b id="userName"></b><small id="userRole"></small></span>
+    <a class="btn" href="index.html">Traceability</a>
+    <button type="button" id="logoutBtn">Sign out</button>
+  </div>
+</header>
+
+<main>
+  <div id="status" class="status" hidden></div>
+  <div id="admin" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="users" aria-selected="true">Users &amp; access</button>
+      <button type="button" role="tab" data-tab="audit" aria-selected="false">Audit log</button>
+      <button type="button" role="tab" data-tab="reports" aria-selected="false">Reports generated</button>
+      <button type="button" role="tab" data-tab="system" aria-selected="false">System</button>
+    </div>
+
+    <section id="tab-users" class="card">
+      <div class="card-head">
+        <h3>Users &amp; access <small id="usersInfo"></small></h3>
+        <div class="actions">
+          <input id="uQ" type="search" placeholder="Search user master: ID, name, e-mail…">
+          <label class="chk"><input type="checkbox" id="uOnly"> Only users with access</label>
+        </div>
+      </div>
+      <div class="scroll tall"><table class="t" id="usersTable"></table></div>
+      <div class="hint">Users sign in with their user master ID or e-mail and PIN. Viewer = run traces and view · User = also generate reports ·
+        Admin = also this panel. Removing the tick blocks the user at once (within one minute if signed in).</div>
+    </section>
+
+    <section id="tab-audit" class="card" hidden>
+      <div class="card-head">
+        <h3>Audit log <small id="auditInfo"></small></h3>
+        <div class="actions">
+          <button type="button" id="aVerify" title="Re-compute the hash chain to prove no entry was edited or deleted">Verify integrity</button>
+          <button type="button" id="aCsv">Export CSV</button>
+        </div>
+      </div>
+      <form class="filters" id="aForm">
+        <label>From<input type="date" name="from"></label>
+        <label>To<input type="date" name="to"></label>
+        <label>User ID<input name="user" placeholder="exact user id"></label>
+        <label>Action<select name="act"><option value="">All</option></select></label>
+        <label>Result<select name="result"><option value="">All</option><option>OK</option><option>FAIL</option><option>DENIED</option></select></label>
+        <label>Text<input name="q" type="search" placeholder="target, detail, IP…"></label>
+        <button type="submit" class="primary">Apply</button>
+      </form>
+      <div class="scroll tall"><table class="t" id="auditTable"></table></div>
+      <div class="pager" id="auditPager"></div>
+    </section>
+
+    <section id="tab-reports" class="card" hidden>
+      <div class="card-head">
+        <h3>Reports generated <small id="repInfo"></small></h3>
+        <div class="actions"><button type="button" id="rCsv">Export CSV</button></div>
+      </div>
+      <form class="filters" id="rForm">
+        <label>From<input type="date" name="from"></label>
+        <label>To<input type="date" name="to"></label>
+        <label>User ID<input name="user" placeholder="exact user id"></label>
+        <label>Type<select name="type"><option value="">All</option><option value="XLSX">Excel</option><option value="CSV">CSV</option>
+          <option value="JSON">JSON file</option><option value="PDF_ALL">Confirmation report (PDF, all tyres)</option>
+          <option value="PDF_CONFIRMATION">Production confirmation (PDF)</option><option value="JSON_CONFIRMATION">Production confirmation (JSON)</option>
+          <option value="PDF_COMPOUND">Compound genealogy (PDF)</option></select></label>
+        <label>Text<input name="q" type="search" placeholder="report no, shipment, file…"></label>
+        <button type="submit" class="primary">Apply</button>
+      </form>
+      <div class="scroll tall"><table class="t" id="repTable"></table></div>
+      <div class="pager" id="repPager"></div>
+    </section>
+
+    <section id="tab-system" hidden>
+      <div class="sys" id="sys"></div>
+    </section>
+  </div>
+</main>
+
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="login-card" autocomplete="off">
+    <img src="assets/gri-logo.png" alt="GRI">
+    <h1>EUDR Platform Administration</h1>
+    <p class="muted">Sign in with your GRI user ID or e-mail and PIN.</p>
+    <label>User ID or e-mail<input id="loginId" autocomplete="username" required></label>
+    <label>PIN<input id="loginPin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+    <div id="loginErr" class="status err" hidden></div>
+    <button type="submit" id="loginBtn" class="primary">Sign in</button>
+    <p id="loginDemo" class="muted small" hidden>Local preview users: demo.admin / 1234 · demo.user / 2345 · demo.viewer / 3456</p>
+    <p class="muted small">All activity on this platform is logged.</p>
+  </form>
+</div>
+
+<script src="assets/common.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>
